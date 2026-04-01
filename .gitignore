@@ -91,3 +91,6 @@ yarn-error.log
 .project
 .pydevproject
 .settings/
+
+# Documentation
+README_ORIGINAL.md
