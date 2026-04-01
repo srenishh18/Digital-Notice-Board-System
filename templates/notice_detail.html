@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ notice.title }} - NoticeHub{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-5xl mx-auto">
+    <!-- Back Button -->
+    <div class="mb-6 animate-in">
+        <a href="{{ url_for('home') }}" class="inline-flex items-center text-amber-400 hover:text-amber-300 transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Notices
+        </a>
+    </div>
+
+    <!-- Notice Card -->
+    <div class="card animate-in stagger-1">
+        <!-- Title and Badges -->
+        <div class="mb-6">
+            <div class="flex flex-wrap gap-3 mb-4">
+                <span class="notice-status status-{% if notice.status|lower == 'approved' %}approved{% elif notice.status|lower == 'pending' %}pending{% elif notice.status|lower == 'rejected' %}rejected{% else %}archived{% endif %}">
+                    {{ notice.status }}
+                </span>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full 
+                    {% if notice.priority == 'High' %}bg-red-500/15 text-red-400
+                    {% elif notice.priority == 'Medium' %}bg-amber-500/15 text-amber-400
+                    {% else %}bg-green-500/15 text-green-400{% endif %}">
+                    {{ notice.priority }} Priority
+                </span>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/15 text-blue-400">
+                    {{ notice.cat_name }}
+                </span>
+            </div>
+            
+            <h1 class="text-5xl font-bold mb-2">{{ notice.title }}</h1>
+        </div>
+
+        <!-- Meta Information -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 pb-6 border-b border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500 font-bold">
+                    {{ notice.posted_by_name[0].upper() if notice.posted_by_name else 'U' }}
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500">Posted by</p>
+                    <p class="font-medium">{{ notice.posted_by_name }}</p>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-xs text-gray-500 mb-1">Department</p>
+                <p class="font-medium">{{ notice.dept_name }}</p>
+            </div>
+
+            <div>
+                <p class="text-xs text-gray-500 mb-1">Posted Date</p>
+                <p class="font-medium">{{ notice.posted_date.strftime('%b %d, %Y %H:%M:%S') if notice.posted_date else notice.created_date }}</p>
+            </div>
+
+            {% if notice.expiry_date %}
+                <div>
+                    <p class="text-xs text-gray-500 mb-1">Expires</p>
+                    <p class="font-medium">{{ notice.expiry_date.strftime('%B %d, %Y') }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Description -->
+        <div class="prose prose-invert max-w-none mb-8">
+            <p class="text-gray-300 leading-relaxed text-xl">{{ notice.content }}</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-3 pt-6 border-t border-gray-700">
+            <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                Home
+            </a>
+
+            {% if current_user and (current_user.get('role_name') == 'admin' or current_user.get('user_id') == notice.posted_by_id) %}
+                <a href="{{ url_for('edit_notice', notice_id=notice.notice_id) }}" class="btn btn-secondary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-7-4l7-7m0 0l-7 7m7-7H4"/>
+                    </svg>
+                    Edit
+                </a>
+
+                <form method="POST" action="{{ url_for('delete_notice', notice_id=notice.notice_id) }}" class="inline" onsubmit="return confirm('Delete this notice? This action cannot be undone.')">
+                    <button type="submit" class="btn btn-danger">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Delete
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if current_user and current_user.get('role_name') == 'admin' %}
+                <form method="POST" action="{{ url_for('archive_notice', notice_id=notice.notice_id) }}" class="inline">
+                    <button type="submit" class="btn btn-secondary">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9-4v4m4-4v4"/>
+                        </svg>
+                        Archive
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Notice ID -->
+        <div class="mt-6 pt-6 border-t border-gray-700 text-xs text-gray-500">
+            Notice ID: <span class="font-mono">#{{ notice.notice_id }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

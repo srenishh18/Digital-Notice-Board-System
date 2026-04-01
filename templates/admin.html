@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - NoticeHub{% endblock %}
+
+{% block content %}
+<div>
+    <!-- Welcome Section -->
+    <div class="mb-12 animate-in">
+        <h1 class="text-5xl font-bold mb-2">Admin Dashboard</h1>
+        <p class="text-gray-400 text-lg">Manage notices, users, and system settings</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mb-12 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3 animate-in stagger-1">
+        <a href="{{ url_for('create_notice') }}" class="btn btn-primary py-3 text-sm text-center">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add Notice
+        </a>
+        <a href="{{ url_for('admin_notices') }}" class="btn btn-secondary py-3 text-sm text-center">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            View Notices
+        </a>
+        <a href="{{ url_for('admin_archive') }}" class="btn btn-secondary py-3 text-sm text-center">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9-4v4m4-4v4"/>
+            </svg>
+            Archive
+        </a>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary py-3 text-sm text-center">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 12H9m6 0a4 4 0 110-5.292M9 12a4 4 0 100 5.292"/>
+            </svg>
+            Users
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger py-3 text-sm text-center">
+            <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Logout
+        </a>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12 animate-in stagger-2">
+        <!-- Total Notices -->
+        <div class="stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-2">Total Notices</p>
+                    <p class="text-4xl font-bold">{{ stats.total_notices }}</p>
+                    <p class="text-gray-500 text-xs mt-2">All notices in system</p>
+                </div>
+                <svg class="w-12 h-12 text-amber-500 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Pending Approvals -->
+        <div class="stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-2">Pending Approvals</p>
+                    <p class="text-4xl font-bold">{{ stats.pending_approvals }}</p>
+                    <p class="text-gray-500 text-xs mt-2">Waiting for approval</p>
+                </div>
+                <svg class="w-12 h-12 text-amber-500 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Active Notices -->
+        <div class="stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-2">Active Notices</p>
+                    <p class="text-4xl font-bold">{{ stats.active_notices }}</p>
+                    <p class="text-gray-500 text-xs mt-2">Currently published</p>
+                </div>
+                <svg class="w-12 h-12 text-amber-500 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Active Users -->
+        <div class="stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-2">Active Users</p>
+                    <p class="text-4xl font-bold">{{ stats.active_users }}</p>
+                    <p class="text-gray-500 text-xs mt-2">Users in system</p>
+                </div>
+                <svg class="w-12 h-12 text-amber-500 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 7a4 4 0 11-8 0 4 4 0 018 0zM6 17c-1.657 0-3 .895-3 2v2h4v-2c0-1.105-1.343-2-3-2z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Approvals Section -->
+    {% if pending_notices %}
+        <div class="card animate-in stagger-3">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Pending Approvals</h2>
+                <span class="text-sm text-gray-400">{{ pending_notices|length }} pending</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Department</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Posted By</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for notice in pending_notices %}
+                            <tr>
+                                <td class="font-medium">{{ notice.title }}</td>
+                                <td>{{ notice.dept_name }}</td>
+                                <td>{{ notice.cat_name }}</td>
+                                <td>
+                                    <span class="text-xs font-semibold px-2 py-1 rounded-full 
+                                        {% if notice.priority == 'High' %}bg-red-500/15 text-red-400
+                                        {% elif notice.priority == 'Medium' %}bg-amber-500/15 text-amber-400
+                                        {% else %}bg-green-500/15 text-green-400{% endif %}">
+                                        {{ notice.priority }}
+                                    </span>
+                                </td>
+                                <td>{{ notice.posted_by_name }}</td>
+                                <td class="text-sm text-gray-400">{{ notice.posted_date.strftime('%b %d, %Y %H:%M:%S') if notice.posted_date else notice.created_date }}</td>
+                                <td class="flex gap-2">
+                                    <form method="POST" action="{{ url_for('approve_notice', notice_id=notice.notice_id) }}" class="inline">
+                                        <button type="submit" class="btn btn-success py-2 px-3 text-xs">
+                                            Approve
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('reject_notice', notice_id=notice.notice_id) }}" class="inline">
+                                        <button type="submit" class="btn btn-danger py-2 px-3 text-xs">
+                                            Reject
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card text-center py-12 animate-in stagger-3">
+            <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m7 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-gray-400 text-lg">All notices are approved. Great work!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Archived Notices - NoticeHub{% endblock %}
+
+{% block content %}
+<div>
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a href="{{ url_for('admin') }}" class="inline-flex items-center gap-2 text-amber-500 hover:text-amber-400 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Admin Dashboard
+        </a>
+    </div>
+
+    <!-- Page Header -->
+    <div class="mb-12 animate-in">
+        <h1 class=\"text-5xl font-bold mb-2\">Archived Notices</h1>
+        <p class=\"text-gray-400 text-lg\">Reference library of archived notices</p>
+    </div>
+
+    <!-- Archived Notices Grid -->
+    {% if notices %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for notice in notices %}
+                <div class="notice-card animate-in">
+                    <div class="accent-bar"></div>
+                    
+                    <div class="p-6">
+                        <!-- Status Badges -->
+                        <div class="flex gap-2 mb-4">
+                            <span class="notice-status status-archived">
+                                Archived
+                            </span>
+                            <span class="text-xs bg-amber-500/15 text-amber-400 px-2 py-1 rounded-full">
+                                {{ notice.cat_name }}
+                            </span>
+                            <span class="text-xs bg-blue-500/15 text-blue-400 px-2 py-1 rounded-full">
+                                {{ notice.priority }}
+                            </span>
+                        </div>
+
+                        <!-- Title -->
+                        <h3 class="text-lg font-bold mb-3">{{ notice.title }}</h3>
+
+                        <!-- Description -->
+                        <p class="text-gray-400 text-sm mb-4 line-clamp-2">
+                            {% if notice.content|length > 120 %}
+                                {{ notice.content[:120] }}...
+                            {% else %}
+                                {{ notice.content }}
+                            {% endif %}
+                        </p>
+
+                        <!-- Meta Info -->
+                        <div class="space-y-2 mb-4 text-xs text-gray-500 border-t border-gray-700 pt-4">
+                            <p><span class="font-medium">Department:</span> {{ notice.dept_name }}</p>
+                            <p><span class="font-medium">Posted by:</span> {{ notice.posted_by_name }}</p>
+                            <p><span class="font-medium">Created:</span> {{ notice.created_date }}</p>
+                        </div>
+
+                        <!-- View Button -->
+                        <a href="{{ url_for('notice_detail', notice_id=notice.notice_id) }}" class="btn btn-secondary w-full py-2 text-sm text-center">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-16">
+            <div class="mb-4">
+                <svg class="w-16 h-16 text-gray-600 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9-4v4m4-4v4"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">No Archived Notices</h3>
+            <p class="text-gray-400">No notices have been archived yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

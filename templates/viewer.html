@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Notice Board - View Notices{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <!-- Sidebar Filters -->
+    <div class="lg:col-span-1">
+        <div class="card sticky top-24 h-fit animate-in">
+            <h3 class="text-xl font-bold mb-6">Filters</h3>
+
+            <!-- Department Filter -->
+            <div class="mb-8">
+                <h4 class="text-base font-semibold text-gray-300 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5.581m0 0H9m0 0h-.581m0 0H2m0 0h5.581m0 0a1 1 0 101.581-1.499"/>
+                    </svg>
+                    Department
+                </h4>
+                <div class="space-y-2">
+                    <a href="{{ url_for('viewer', department='All', category=current_category, search=search_query) }}" 
+                       class="filter-tag {% if current_department == 'All' %}active{% endif %} w-full block text-left">
+                        All
+                    </a>
+                    {% for dept in departments %}
+                        <a href="{{ url_for('viewer', department=dept, category=current_category, search=search_query) }}" 
+                           class="filter-tag {% if current_department == dept %}active{% endif %} w-full block text-left">
+                            {{ dept }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Category Filter -->
+            <div>
+                <h4 class="text-base font-semibold text-gray-300 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                    </svg>
+                    Category
+                </h4>
+                <div class="space-y-2">
+                    <a href="{{ url_for('viewer', category='All', department=current_department, search=search_query) }}" 
+                       class="filter-tag {% if current_category == 'All' %}active{% endif %} w-full block text-left">
+                        All
+                    </a>
+                    {% for category in categories %}
+                        <a href="{{ url_for('viewer', category=category, department=current_department, search=search_query) }}" 
+                           class="filter-tag {% if current_category == category %}active{% endif %} w-full block text-left">
+                            {{ category }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="lg:col-span-3">
+        <!-- Page Header -->
+        <div class="mb-12 animate-in">
+            <h1 class=\"text-5xl font-bold mb-2\">Latest Notices</h1>
+            <p class=\"text-gray-400 text-lg\">
+                {% if current_department == 'All' and current_category == 'All' %}
+                    Showing all active notices
+                {% else %}
+                    Filtered by: <span class="text-amber-400">{{ current_department }}</span> / <span class="text-amber-400">{{ current_category }}</span>
+                {% endif %}
+                <span class="text-gray-500">({{ notices|length }} notices)</span>
+            </p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="mb-8 animate-in">
+            <div class="search-container">
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <form method="GET" action="{{ url_for('viewer') }}" class="relative">
+                    <input type="hidden" name="department" value="{{ current_department }}">
+                    <input type="hidden" name="category" value="{{ current_category }}">
+                    <input type="text" name="search" class="input w-full pl-12 py-4" placeholder="Search notices by title or content..." value="{{ request.args.get('search', '') }}">
+                </form>
+            </div>
+        </div>
+
+        <!-- Notices Grid -->
+        {% if notices %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for notice in notices %}
+                    <div class="notice-card animate-in">
+                        <div class="accent-bar"></div>
+                        
+                        <div class="p-6">
+                            <!-- Status Badges -->
+                            <div class="flex gap-2 mb-4">
+                                <span class="text-xs font-semibold px-2 py-1 rounded-full 
+                                    {% if notice.priority == 'High' %}bg-red-500/15 text-red-400
+                                    {% elif notice.priority == 'Medium' %}bg-amber-500/15 text-amber-400
+                                    {% else %}bg-green-500/15 text-green-400{% endif %}">
+                                    {{ notice.priority }}
+                                </span>
+                                <span class="text-xs bg-amber-500/15 text-amber-400 px-2 py-1 rounded-full">
+                                    {{ notice.cat_name }}
+                                </span>
+                            </div>
+
+                            <!-- Title -->
+                            <h3 class="text-lg font-bold mb-3">{{ notice.title }}</h3>
+
+                            <!-- Description -->
+                            <p class="text-gray-400 text-sm mb-4 line-clamp-2">
+                                {% if notice.content|length > 120 %}
+                                    {{ notice.content[:120] }}...
+                                {% else %}
+                                    {{ notice.content }}
+                                {% endif %}
+                            </p>
+
+                            <!-- Meta Info -->
+                            <div class="space-y-2 mb-4 text-xs text-gray-500 border-t border-gray-700 pt-4">
+                                <p><span class="font-medium">Department:</span> {{ notice.dept_name }}</p>
+                                <p><span class="font-medium">Posted:</span> {{ notice.posted_date.strftime('%b %d, %Y %H:%M:%S') if notice.posted_date else notice.created_date }}</p>
+                            </div>
+
+                            <!-- View Button -->
+                            <a href="{{ url_for('notice_detail', notice_id=notice.notice_id) }}" class="btn btn-primary w-full py-2 text-sm text-center">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-16">
+                <div class="mb-4">
+                    <svg class="w-16 h-16 text-gray-600 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">No Notices Found</h3>
+                <p class="text-gray-400">Try adjusting your filters or check back later for new notices.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

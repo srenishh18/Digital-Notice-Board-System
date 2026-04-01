@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - NoticeHub{% endblock %}
+
+{% block content %}
+<div>
+    <!-- Welcome Section -->
+    <div class="mb-12 animate-in">
+        <h1 class="text-5xl font-bold mb-2">Welcome, {{ session.name }}</h1>
+        <p class="text-gray-400 text-lg">Manage your class notices and student communications</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mb-12 grid grid-cols-1 md:grid-cols-3 gap-4 animate-in stagger-1">
+        <a href="{{ url_for('create_notice') }}" class="btn btn-primary py-4 px-6 text-center">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Create New Notice
+        </a>
+        <a href="{{ url_for('teacher_notices') }}" class="btn btn-secondary py-4 px-6 text-center">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+            </svg>
+            View My Notices
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger py-4 px-6 text-center">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Logout
+        </a>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in stagger-2">
+        <!-- Upcoming Classes -->
+        <div class="stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-2">Upcoming Classes</p>
+                    <p class="text-4xl font-bold">12</p>
+                    <p class="text-gray-500 text-xs mt-2">Classes scheduled this week</p>
+                </div>
+                <svg class="w-12 h-12 text-amber-500 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C6.228 6.253 2.092 10.388 2.092 16.25c0 5.861 4.136 10.001 9.908 10.001s9.908-4.14 9.908-10.001C21.908 10.388 17.772 6.253 12 6.253z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Recent Posts -->
+        <div class="stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-2">Notices Posted</p>
+                    <p class="text-4xl font-bold">{{ my_notices }}</p>
+                    <p class="text-gray-500 text-xs mt-2">Notices posted by you</p>
+                </div>
+                <svg class="w-12 h-12 text-amber-500 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Student Queries -->
+        <div class="stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-400 text-sm font-medium mb-2">Student Queries</p>
+                    <p class="text-4xl font-bold">0</p>
+                    <p class="text-gray-500 text-xs mt-2">Pending questions</p>
+                </div>
+                <svg class="w-12 h-12 text-amber-500 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
