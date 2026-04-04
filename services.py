@@ -1,6 +1,5 @@
 """
 Oracle APEX REST API Client
-Clean version - no auth required
 """
 
 import requests
@@ -14,7 +13,7 @@ class ApexRestClient:
         self.headers = {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'User-Agent': 'Mozilla/5.0'
+            'User-Agent': 'Mozilla/5.0 (Windows NT; Windows NT 10.0; en-US) WindowsPowerShell/5.1.19041.2673'
         }
         self.timeout = 30
     
@@ -22,27 +21,27 @@ class ApexRestClient:
         """Helper for GET requests"""
         try:
             url = f"{self.base_url}/{endpoint}"
-            response = requests.get(url, headers=self.headers, params=params, timeout=self.timeout)
+            response = requests.get(url, headers=self.headers, params=params, timeout=self.timeout, verify=False)
             response.raise_for_status()
             data = response.json()
             return data.get('items', [])
         except requests.exceptions.RequestException as e:
-            print(f"❌ GET Error ({endpoint}): {e}")
+            print(f"Error ({endpoint}): {e}")
             return []
     
     def _post(self, endpoint, data):
         """Helper for POST requests"""
         try:
             url = f"{self.base_url}/{endpoint}"
-            print(f"📤 POST to {url}")
-            print(f"📦 Data: {data}")
-            response = requests.post(url, json=data, headers=self.headers, timeout=self.timeout)
+            print(f"POST to {url}")
+            print(f"Data: {data}")
+            response = requests.post(url, json=data, headers=self.headers, timeout=self.timeout, verify=False)
             response.raise_for_status()
             result = response.json()
-            print(f"✅ POST Success: {result}")
+            print(f"POST Success: {result}")
             return result
         except requests.exceptions.RequestException as e:
-            print(f"❌ POST Error ({endpoint}): {e}")
+            print(f"POST Error ({endpoint}): {e}")
             try:
                 print(f"   Response Status: {response.status_code}")
                 print(f"   Response Body: {response.text}")
@@ -54,22 +53,22 @@ class ApexRestClient:
         """Helper for PUT requests"""
         try:
             url = f"{self.base_url}/{endpoint}"
-            response = requests.put(url, json=data, headers=self.headers, timeout=self.timeout)
+            response = requests.put(url, json=data, headers=self.headers, timeout=self.timeout, verify=False)
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
-            print(f"❌ PUT Error ({endpoint}): {e}")
+            print(f"PUT Error ({endpoint}): {e}")
             return None
     
     def _delete(self, endpoint):
         """Helper for DELETE requests"""
         try:
             url = f"{self.base_url}/{endpoint}"
-            response = requests.delete(url, headers=self.headers, timeout=self.timeout)
+            response = requests.delete(url, headers=self.headers, timeout=self.timeout, verify=False)
             response.raise_for_status()
             return True
         except requests.exceptions.RequestException as e:
-            print(f"❌ DELETE Error ({endpoint}): {e}")
+            print(f"DELETE Error ({endpoint}): {e}")
             return False
     
     # ============================================
